@@ -10,6 +10,7 @@ enum EntityTypeEnum: string
     case GEAR = 'gear';
     case DUNGEON = 'dungeon';
     case GUILD = 'guild';
+    case EVENT = 'event';
 
     public function label(): string
     {
@@ -20,6 +21,7 @@ enum EntityTypeEnum: string
             self::GEAR => 'Équipement',
             self::DUNGEON => 'Donjon',
             self::GUILD => 'Guilde',
+            self::EVENT => 'Event',
         };
     }
 }
