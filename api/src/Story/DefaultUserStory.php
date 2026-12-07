@@ -19,13 +19,6 @@ use Zenstruck\Foundry\Story;
 #[AsFixture(name: 'default', groups: ['all'])]
 final class DefaultUserStory extends Story
 {
-    public function __construct(
-        private readonly ClientManagerInterface $clientManager,
-        #[Autowire(service: 'league.oauth2_server.password_hasher')]
-        private readonly ?PasswordHasherInterface $clientPasswordHasher = null,
-    ) {
-    }
-
     public function build(): void
     {
         $slugger = new AsciiSlugger();
@@ -37,41 +30,8 @@ final class DefaultUserStory extends Story
             $this->addToPool('groups', GroupFactory::createOne(['name' => $groupName, 'slug' => $slugger->slug($groupName)]));
         }
 
-        $superAdminGroup = GroupFactory::createOne(['name' => 'SuperAdmin', 'slug' => $slugger->slug('superadmin')]);
-        UserFactory::createMany(10);
-
-        UserFactory::createOne([
-            'username' => 'Myloth',
-            'password' => 'Myloth',
-            'email' => 'myloth@example.com',
-            'groups' => [$superAdminGroup],
-        ]);
-
-        $this->createOAuthClient();
+        $this->addState('superAdminGroup', GroupFactory::createOne(['name' => 'SuperAdmin', 'slug' => $slugger->slug('superadmin')]));
     }
 
-    private function createOAuthClient(): void
-    {
-        $identifier = 'dominus-client';
-        if (null !== $this->clientManager->find($identifier)) {
-            return;
-        }
 
-        $secret = 'dominus-secret';
-        $hashedSecret = $this->clientPasswordHasher ? $this->clientPasswordHasher->hash($secret) : $secret;
-
-        $client = new Client('Dominus Client', $identifier, $hashedSecret);
-        $client->setActive(true);
-        $client->setGrants(
-            new Grant('password'),
-            new Grant('refresh_token'),
-            new Grant('client_credentials')
-        );
-        $client->setScopes(
-            new Scope('game'),
-            new Scope('administration')
-        );
-
-        $this->clientManager->save($client);
-    }
 }

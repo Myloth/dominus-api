@@ -22,6 +22,10 @@
 	encode zstd br gzip
 
 	mercure {
+		# Hub name required when SERVER_NAME defines multiple Caddy servers (HTTP + HTTPS)
+		name default
+		# Enable backward compatibility with Mercure 0.x tokens (symfony/mercure < 1.0)
+		protocol_version_compatibility 8
 		# Publisher JWT key
 		publisher_jwt {env.MERCURE_PUBLISHER_JWT_KEY} {env.MERCURE_PUBLISHER_JWT_ALG}
 		# Subscriber JWT key
